@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Result Management System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; }
+        .header { background: linear-gradient(135deg, #1a3c6e, #276dc0); color: white; padding: 20px 40px; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+        .header h1 { font-size: 24px; }
+        .header p { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 12px; padding: 25px; margin-bottom: 25px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+        .card h2 { color: #1a3c6e; margin-bottom: 20px; font-size: 18px; border-bottom: 2px solid #276dc0; padding-bottom: 10px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-size: 13px; color: #555; margin-bottom: 5px; font-weight: 600; }
+        .form-group input { padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; outline: none; transition: border 0.3s; }
+        .form-group input:focus { border-color: #276dc0; }
+        .btn { background: linear-gradient(135deg, #1a3c6e, #276dc0); color: white; border: none; padding: 12px 30px; border-radius: 8px; cursor: pointer; font-size: 14px; margin-top: 15px; transition: opacity 0.3s; }
+        .btn:hover { opacity: 0.9; }
+        .btn-danger { background: linear-gradient(135deg, #c0392b, #e74c3c); }
+        .search-bar { display: flex; gap: 10px; margin-bottom: 15px; }
+        .search-bar input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; outline: none; }
+        .search-bar button { padding: 10px 20px; background: #276dc0; color: white; border: none; border-radius: 8px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #1a3c6e; color: white; padding: 12px; text-align: left; font-size: 13px; }
+        td { padding: 12px; border-bottom: 1px solid #eee; font-size: 13px; }
+        tr:hover { background: #f8f9ff; }
+        .grade-A { color: #27ae60; font-weight: bold; }
+        .grade-B { color: #2980b9; font-weight: bold; }
+        .grade-C { color: #f39c12; font-weight: bold; }
+        .grade-F { color: #e74c3c; font-weight: bold; }
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 25px; }
+        .stat-card { background: white; border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 2px 12px rgba(0,0,0,0.08); border-top: 4px solid #276dc0; }
+        .stat-card h3 { font-size: 28px; color: #1a3c6e; }
+        .stat-card p { font-size: 12px; color: #888; margin-top: 5px; }
+        .success { color: #27ae60; font-weight: bold; }
+        .error { color: #e74c3c; font-weight: bold; }
+        .msg { padding: 10px; border-radius: 8px; margin-top: 10px; font-size: 13px; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>🎓 Student Result Management System</h1>
+    <p>Manage and track student results efficiently</p>
+</div>
+
+<div class="container">
+
+    <!-- Stats -->
+    <div class="stats">
+        <div class="stat-card">
+            <h3 id="totalStudents">0</h3>
+            <p>Total Students</p>
+        </div>
+        <div class="stat-card">
+            <h3 id="avgMarks">0</h3>
+            <p>Average Marks</p>
+        </div>
+        <div class="stat-card">
+            <h3 id="passCount">0</h3>
+            <p>Passed Students</p>
+        </div>
+        <div class="stat-card">
+            <h3 id="failCount">0</h3>
+            <p>Failed Students</p>
+        </div>
+    </div>
+
+    <!-- Add Student -->
+    <div class="card">
+        <h2>➕ Add Student Result</h2>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Student Name</label>
+                <input type="text" id="name" placeholder="Enter name">
+            </div>
+            <div class="form-group">
+                <label>Roll Number</label>
+                <input type="text" id="rollNumber" placeholder="e.g. CS001">
+            </div>
+            <div class="form-group">
+                <label>Subject</label>
+                <input type="text" id="subject" placeholder="e.g. Java">
+            </div>
+            <div class="form-group">
+                <label>Marks (out of 100)</label>
+                <input type="number" id="marks" placeholder="e.g. 85">
+            </div>
+            <div class="form-group">
+                <label>Grade</label>
+                <input type="text" id="grade" placeholder="e.g. A">
+            </div>
+        </div>
+        <button class="btn" onclick="addStudent()">Add Student</button>
+        <div class="msg" id="addMsg"></div>
+    </div>
+
+    <!-- Student List -->
+    <div class="card">
+        <h2>📋 All Student Results</h2>
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search by name...">
+            <button onclick="searchStudents()">Search</button>
+            <button onclick="loadStudents()" style="background:#1a3c6e;">Show All</button>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Roll Number</th>
+                    <th>Subject</th>
+                    <th>Marks</th>
+                    <th>Grade</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="studentTable"></tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+    const API = 'http://localhost:8080/api/students';
+
+    async function loadStudents() {
+        const res = await fetch(API);
+        const students = await res.json();
+        renderTable(students);
+        updateStats(students);
+    }
+
+    function renderTable(students) {
+        const tbody = document.getElementById('studentTable');
+        if (students.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#888;">No students found</td></tr>';
+            return;
+        }
+        tbody.innerHTML = students.map(s => `
+            <tr>
+                <td>${s.id}</td>
+                <td>${s.name}</td>
+                <td>${s.rollNumber}</td>
+                <td>${s.subject}</td>
+                <td>${s.marks}</td>
+                <td class="grade-${s.grade}">${s.grade}</td>
+                <td><button class="btn btn-danger" style="padding:6px 12px;margin:0;" onclick="deleteStudent(${s.id})">Delete</button></td>
+            </tr>
+        `).join('');
+    }
+
+    function updateStats(students) {
+        document.getElementById('totalStudents').textContent = students.length;
+        const avg = students.length ? (students.reduce((s,x) => s + x.marks, 0) / students.length).toFixed(1) : 0;
+        document.getElementById('avgMarks').textContent = avg;
+        document.getElementById('passCount').textContent = students.filter(s => s.marks >= 35).length;
+        document.getElementById('failCount').textContent = students.filter(s => s.marks < 35).length;
+    }
+
+    async function addStudent() {
+        const student = {
+            name: document.getElementById('name').value,
+            rollNumber: document.getElementById('rollNumber').value,
+            subject: document.getElementById('subject').value,
+            marks: parseFloat(document.getElementById('marks').value),
+            grade: document.getElementById('grade').value
+        };
+        if (!student.name || !student.rollNumber || !student.subject || !student.marks || !student.grade) {
+            showMsg('addMsg', 'Please fill all fields!', false);
+            return;
+        }
+        await fetch(API, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(student) });
+        showMsg('addMsg', 'Student added successfully!', true);
+        document.getElementById('name').value = '';
+        document.getElementById('rollNumber').value = '';
+        document.getElementById('subject').value = '';
+        document.getElementById('marks').value = '';
+        document.getElementById('grade').value = '';
+        loadStudents();
+    }
+
+    async function deleteStudent(id) {
+        if (confirm('Are you sure you want to delete this student?')) {
+            await fetch(`${API}/${id}`, { method: 'DELETE' });
+            loadStudents();
+        }
+    }
+
+    async function searchStudents() {
+        const name = document.getElementById('searchInput').value;
+        if (!name) { loadStudents(); return; }
+        const res = await fetch(`${API}/search/${name}`);
+        const students = await res.json();
+        renderTable(students);
+    }
+
+    function showMsg(id, text, success) {
+        const el = document.getElementById(id);
+        el.textContent = text;
+        el.style.display = 'block';
+        el.style.background = success ? '#d4edda' : '#f8d7da';
+        el.style.color = success ? '#155724' : '#721c24';
+        setTimeout(() => el.style.display = 'none', 3000);
+    }
+
+    loadStudents();
+</script>
+</body>
+</html>
